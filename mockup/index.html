@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pranav Sricharan Anand</title>
+  <meta name="description" content="Pranav Sricharan Anand, full-stack software engineer. Notes from anotherAverageDev." />
+  <link rel="icon" href="../res/img/icon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    // Apply saved theme before paint to avoid a flash.
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+      document.documentElement.dataset.hat = "general";
+    })();
+  </script>
+  <style>
+    /* Red comes from the favicon. --pop is the second colour.
+       --on-pop is the text colour used on top of --pop.
+       Light and dark backgrounds are shared; each hat only sets --pop. */
+    :root {
+      --paper: #f0f0d5;
+      --ink: #17170f;
+      --muted: #5c5b4c;
+      --rule: #d5d4b6;
+      --red: #e84c3d;
+      --pop-l: .474; --pop-c: .223; --pop-h: 268;
+      --pop: oklch(var(--pop-l) var(--pop-c) var(--pop-h));
+      --on-pop: #ffffff;
+      --serif: "Fraunces", Georgia, serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --hand: "Caveat", cursive;
+      --measure: 38rem;
+      --mast-h: 3.1rem;
+    }
+    [data-theme="dark"] {
+      --paper: #1e2130;
+      --ink: #eceef5;
+      --muted: #9a9fb5;
+      --rule: #33384d;
+      --red: #f05a4a;
+      --pop-l: .687; --pop-c: .165; --pop-h: 274;
+      --on-pop: #141726;
+    }
+
+    /* ---------- Hats ----------
+       Each hat (and later, each post topic) sets the second colour.
+       data-hat works on <html> for the whole page, or on any element
+       to colour just that element, e.g. a note's topic tag.
+       Registering the properties lets the colour fade between hats. */
+    /* The colour is animated as three numbers (OKLCH lightness, chroma, hue)
+       instead of one colour, so a change travels around the colour wheel and
+       stays vivid. Blending hex values in RGB went through grey and brown.
+       All colour transitions live here, on the root, so every element
+       changes in step. Elements must not add their own colour transitions:
+       they would restart every frame and fall behind. */
+    @property --pop-l { syntax: "<number>"; inherits: true; initial-value: .474; }
+    @property --pop-c { syntax: "<number>"; inherits: true; initial-value: .223; }
+    @property --pop-h { syntax: "<number>"; inherits: true; initial-value: 268; }
+    @property --on-pop { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+    @property --paper { syntax: "<color>"; inherits: true; initial-value: #f0f0d5; }
+    @property --ink { syntax: "<color>"; inherits: true; initial-value: #17170f; }
+    @property --muted { syntax: "<color>"; inherits: true; initial-value: #5c5b4c; }
+    @property --rule { syntax: "<color>"; inherits: true; initial-value: #d5d4b6; }
+    @property --red { syntax: "<color>"; inherits: true; initial-value: #e84c3d; }
+    :root {
+      --hat-ms: .9s;
+      transition:
+        --pop-l var(--hat-ms) cubic-bezier(.65, 0, .35, 1),
+        --pop-c var(--hat-ms) cubic-bezier(.65, 0, .35, 1),
+        --pop-h var(--hat-ms) cubic-bezier(.65, 0, .35, 1),
+        /* Text on the colour flips once, halfway, instead of fading through grey. */
+        --on-pop 0s linear calc(var(--hat-ms) / 2),
+        --paper .4s ease, --ink .4s ease, --muted .4s ease, --rule .4s ease, --red .4s ease;
+    }
+
+    /* --pop has to be rebuilt wherever the numbers change; an inherited
+       --pop would carry the root's colour into a note's topic tag. */
+    [data-hat] { --pop: oklch(var(--pop-l) var(--pop-c) var(--pop-h)); }
+    /* Hues are spread round the wheel and lightness kept in a narrower band,
+       so no colour shouts over the others. Cycle order puts the most
+       different colours next to each other: general > backend > AI > DevOps > security. */
+    [data-hat="general"]  { --pop-l: .474; --pop-c: .223; --pop-h: 268; --on-pop: #ffffff; }
+    [data-hat="backend"]  { --pop-l: .700; --pop-c: .190; --pop-h: 150; --on-pop: #06170c; }
+    [data-hat="ai"]       { --pop-l: .600; --pop-c: .250; --pop-h: 320; --on-pop: #ffffff; }
+    [data-hat="devops"]   { --pop-l: .720; --pop-c: .130; --pop-h: 222; --on-pop: #071a20; }
+    [data-hat="security"] { --pop-l: .760; --pop-c: .160; --pop-h:  72; --on-pop: #16140a; }
+    [data-theme="dark"][data-hat="general"],  [data-theme="dark"] [data-hat="general"]  { --pop-l: .687; --pop-c: .165; --pop-h: 274; --on-pop: #141726; }
+    [data-theme="dark"][data-hat="backend"],  [data-theme="dark"] [data-hat="backend"]  { --pop-l: .790; --pop-c: .180; --pop-h: 152; --on-pop: #06170c; }
+    [data-theme="dark"][data-hat="ai"],       [data-theme="dark"] [data-hat="ai"]       { --pop-l: .720; --pop-c: .190; --pop-h: 322; --on-pop: #141726; }
+    [data-theme="dark"][data-hat="devops"],   [data-theme="dark"] [data-hat="devops"]   { --pop-l: .800; --pop-c: .125; --pop-h: 215; --on-pop: #071a20; }
+    [data-theme="dark"][data-hat="security"], [data-theme="dark"] [data-hat="security"] { --pop-l: .830; --pop-c: .150; --pop-h:  82; --on-pop: #16140a; }
+
+    /* Hero hat tag. On each change:
+       - the new colour wipes across the tag from left to right,
+       - the old word rolls up and out while the new one rolls in from below,
+       - the tag resizes smoothly to fit the new word.
+       The tag carries its own data-hat, so it always matches its word even
+       while the page colour is still fading or previewing another hat. */
+    .hat {
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      position: relative;
+      display: inline-block;
+      margin-left: .25rem;
+      padding: .15rem .55rem;
+      border: 0;
+      border-radius: 3px;
+      background: var(--hat-from, var(--pop));
+      color: var(--on-pop);
+      cursor: pointer;
+      vertical-align: baseline;
+      clip-path: inset(0 round 3px);   /* clips the rolling words without moving the baseline */
+    }
+    .hat::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--pop);
+    }
+    .hat.wiping::before { animation: hat-wipe .5s cubic-bezier(.65, 0, .35, 1) both; }
+    @keyframes hat-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    .hat.wiping { animation: hat-bump .5s cubic-bezier(.3, 1.5, .5, 1); }
+    @keyframes hat-bump { 30% { transform: scale(1.12) rotate(-2deg); } }
+    .hat:focus-visible { outline: 2px dashed var(--on-pop); outline-offset: -4px; }
+    .hat-track {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      white-space: nowrap;
+      text-align: left;
+      transition: width .5s cubic-bezier(.65, 0, .35, 1);
+    }
+    .hat-word { display: inline-block; }
+    .hat-word.in { animation: word-in .55s cubic-bezier(.3, 1.35, .5, 1) both; }
+    .hat-word.out {
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--hat-from-text);
+      animation: word-out .35s cubic-bezier(.55, 0, .75, .2) both;
+    }
+    @keyframes word-in { from { transform: translateY(120%) rotate(6deg); } }
+    @keyframes word-out { to { transform: translateY(-120%) rotate(-6deg); } }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Topic filters and tags */
+    .topics { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+    .topic {
+      font-family: var(--mono);
+      font-size: .68rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .3rem .65rem .3rem .5rem;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      background: none;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    .topic i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--pop); }
+    .topic:not([data-hat]) i { background: conic-gradient(oklch(.474 .223 268) 0 20%, oklch(.70 .19 150) 0 40%, oklch(.60 .25 320) 0 60%, oklch(.72 .13 222) 0 80%, oklch(.80 .155 82) 0); }
+    .topic:hover { border-color: var(--ink); }
+    .topic[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .topic-tag {
+      display: inline-block;
+      margin-bottom: .35rem;
+      padding: .05rem .4rem;
+      border-radius: 3px;
+      background: var(--pop);
+      color: var(--on-pop);
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-variation-settings: "opsz" 14;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration-color: var(--red); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+    a:hover { color: var(--red); }
+    ::selection { background: var(--pop); color: var(--on-pop); }
+    [id] { scroll-margin-top: var(--mast-h); }
+
+    .page {
+      max-width: 68rem;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Masthead (sticky) */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: var(--mast-h);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: var(--paper);
+      border-bottom: 1px solid var(--ink);
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .masthead a { text-decoration: none; }
+    .masthead nav { display: flex; gap: 1.5rem; }
+    .masthead nav a { padding: .15rem .35rem; border-radius: 3px; }
+    .masthead nav a:hover { color: var(--red); }
+    .masthead nav a.active { background: var(--pop); color: var(--on-pop); }
+    .masthead .issue { color: var(--muted); }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3rem;
+      align-items: end;
+      padding: 5rem 0 3.5rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--red);
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--rule);
+      max-width: var(--measure);
+    }
+    .name {
+      font-size: clamp(3rem, 8.5vw, 7.25rem);
+      line-height: .92;
+      font-weight: 340;
+      letter-spacing: -.025em;
+      font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+    }
+    .name em { font-style: italic; font-weight: 300; color: var(--red); }
+    /* Highlighter stroke, slightly uneven like a real marker. */
+    .mark {
+      background: linear-gradient(var(--pop), var(--pop)) 0 60% / 100% 90% no-repeat;
+      border-radius: .12em .35em .18em .3em;
+      color: var(--on-pop);
+      padding: 0 .1em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .lede {
+      max-width: var(--measure);
+      margin-top: 1.5rem;
+      font-size: 1.3rem;
+      line-height: 1.5;
+      font-variation-settings: "opsz" 24;
+    }
+
+    /* Avatar */
+    .avatar-wrap { position: relative; justify-self: end; }
+    .avatar {
+      box-shadow: 12px 10px 0 var(--pop);
+      width: clamp(150px, 18vw, 220px);
+      aspect-ratio: 1;
+      display: block;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      border-radius: 50%;
+      transition: transform .25s cubic-bezier(.3, 1.6, .5, 1);
+    }
+    .avatar { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s ease; }
+    .avatar:hover { transform: rotate(-6deg) scale(1.03); box-shadow: -10px 14px 0 var(--pop); }
+    .avatar:active { transform: rotate(-6deg) scale(.96); }
+    .avatar:focus-visible { outline: 2px dashed var(--red); outline-offset: 6px; }
+    .avatar svg { width: 100%; height: 100%; display: block; }
+    .avatar .face { fill: var(--red); }
+    .avatar .frames { fill: none; stroke: #121212; stroke-width: 30; stroke-linejoin: round; stroke-linecap: round; }
+    .avatar .lens { fill: #fff; opacity: 0; transition: opacity .35s ease; }
+    [data-theme="dark"] .avatar .lens { opacity: .14; }
+    .avatar .eye { transition: transform .08s linear; }
+    .avatar .pupil {
+      fill: #121212;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .avatar.blink .pupil { animation: blink .24s ease-in-out; }
+    @keyframes blink {
+      0%, 100% { transform: scale(1, 1); }
+      45%, 55% { transform: scale(1.6, .12); }
+    }
+
+    .aside-hand {
+      font-family: var(--hand);
+      font-size: 1.35rem;
+      line-height: 1.1;
+      color: var(--muted);
+      transform: rotate(-4deg);
+    }
+    .avatar-wrap .aside-hand {
+      position: absolute;
+      z-index: 2;
+      right: calc(100% + 1.25rem);
+      bottom: .25rem;
+      width: 7rem;
+      text-align: right;
+    }
+    .avatar-wrap .aside-hand::after {
+      content: "↗";
+      display: block;
+      margin: .1rem -.75rem 0 0;
+      font-size: 1.6rem;
+    }
+
+    /* Sections with sticky labels */
+    section.block {
+      display: grid;
+      grid-template-columns: 11rem 1fr;
+      gap: 2.5rem;
+      padding: 3.5rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .label {
+      position: sticky;
+      top: calc(var(--mast-h) + 1.5rem);
+      align-self: start;
+      font-family: var(--mono);
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      padding-top: .45rem;
+    }
+    .label b {
+      background: var(--pop);
+      color: var(--on-pop);
+      font-weight: 500;
+      padding: .1rem .35rem;
+      border-radius: 3px;
+      margin-right: .5rem;
+    }
+    .prose { max-width: var(--measure); }
+    .prose p + p { margin-top: 1rem; }
+    .prose p:first-child::first-letter {
+      float: left;
+      font-size: 3.6rem;
+      line-height: .85;
+      padding: .3rem .5rem 0 0;
+      font-weight: 500;
+      color: var(--red);
+      text-shadow: .06em .05em 0 var(--pop);
+      font-variation-settings: "opsz" 144, "WONK" 1;
+    }
+    sup { line-height: 0; }
+    sup a { font-family: var(--mono); font-size: .65rem; text-decoration: none; color: var(--red); }
+
+    .interests {
+      list-style: none;
+      margin-top: 2rem;
+      counter-reset: i;
+      max-width: var(--measure);
+    }
+    .interests li {
+      counter-increment: i;
+      display: grid;
+      grid-template-columns: 2.5rem 1fr;
+      padding: .9rem 0;
+      border-top: 1px dashed var(--rule);
+    }
+    .interests li::before {
+      content: counter(i, lower-roman);
+      justify-self: start;
+      align-self: start;
+      margin-top: .2rem;
+      padding: 0 .4rem;
+      border-radius: 3px;
+      font-style: italic;
+      line-height: 1.5;
+      background: var(--pop);
+      color: var(--on-pop);
+    }
+    .interests li { transition: padding-left .25s ease; }
+    .interests li:hover { padding-left: .4rem; }
+    .interests strong { font-weight: 560; }
+
+    /* Notes feed */
+    .feed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+    .feed-head h2 {
+      font-size: 2.1rem;
+      font-weight: 380;
+      letter-spacing: -.01em;
+      font-variation-settings: "opsz" 96, "WONK" 1;
+    }
+    .feed-head h2 em { color: var(--red); }
+    .feed-head .aside-hand { transform: rotate(2deg); }
+    .notes { list-style: none; margin-top: 1.5rem; }
+    .note {
+      display: grid;
+      grid-template-columns: 7.75rem 1fr auto;
+      gap: 1.5rem;
+      align-items: baseline;
+      padding: 1.25rem 0;
+      border-top: 1px solid var(--rule);
+    }
+    .notes { border-bottom: 1px solid var(--rule); }
+    .note[hidden] { display: none; }
+    .notes.collapsed .note:nth-child(n+7) { display: none; }
+    .more {
+      margin-top: 1.25rem;
+      font-family: var(--mono);
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--ink);
+      background: none;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      padding: .45rem .9rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--pop);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .more:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pop); }
+    .more[hidden] { display: none; }
+    .note time, .note .src {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .note .src a { text-decoration: none; }
+    .note:hover time { background: var(--pop); color: var(--on-pop); }
+    .note time { white-space: nowrap; padding: .1rem .3rem; margin-left: -.3rem; border-radius: 3px; justify-self: start; }
+    .note .src a:hover { color: var(--red); }
+    .note h3 {
+      font-size: 1.3rem;
+      font-weight: 450;
+      line-height: 1.3;
+      font-variation-settings: "opsz" 36;
+    }
+    .note h3 a { text-decoration: none; }
+    .note h3 a:hover { text-decoration: underline; text-decoration-color: var(--red); }
+    .note p { color: var(--muted); margin-top: .25rem; font-size: .95rem; }
+    .note .long { text-decoration-color: var(--pop); text-decoration-thickness: 3px; }
+    .note .long {
+      display: inline-block;
+      margin-top: .5rem;
+      font-family: var(--mono);
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    /* Elsewhere */
+    .links { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 2rem; font-size: 1.3rem; }
+    .links a { font-style: italic; }
+    .links span { font-family: var(--mono); font-size: .7rem; color: var(--muted); margin-left: .35rem; font-style: normal; }
+
+    /* Footnotes + colophon */
+    .footnotes {
+      font-size: .85rem;
+      color: var(--muted);
+      list-style: none;
+      padding: 2rem 0 0;
+      max-width: var(--measure);
+      margin-left: 13.5rem;
+    }
+    .footnotes li { margin-bottom: .35rem; }
+    .footnotes li b { font-family: var(--mono); color: var(--red); font-weight: 500; margin-right: .5rem; }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 2rem 0 3rem;
+      margin-top: 2rem;
+      border-top: 1px solid var(--ink);
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--muted);
+      letter-spacing: .03em;
+    }
+    kbd {
+      font-family: var(--mono);
+      border: 1px solid var(--rule);
+      border-bottom-width: 2px;
+      border-radius: 3px;
+      padding: 0 .3rem;
+    }
+
+    /* ---------- Geometric shapes ----------
+       Flat, hard-edged shapes in red, ink, and the pop colour.
+       --sy is the scroll position, set from JS, for a slight drift.
+       --py is a per-shape vertical offset for parallax, also set from JS.
+       The translate property composes with each shape's own rotate. */
+    [data-speed] { translate: 0 var(--py, 0px); will-change: translate; }
+    body { overflow-x: clip; }
+    .avatar-wrap { isolation: isolate; margin-right: 4.5rem; }
+    .avatar { position: relative; z-index: 1; box-shadow: none; }
+    .avatar:hover { box-shadow: none; }
+    .hero-art {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      left: -55%;
+      top: -45%;
+      width: 190%;
+      height: 175%;
+      overflow: visible;
+    }
+    /* --turn grows by 90deg on each hat change. A square looks the same after
+       a quarter turn, so it spins and lands back at its usual tilt. Only --turn
+       is transitioned; scroll rotation (--sy) stays instant. */
+    @property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    @property --squash { syntax: "<number>"; inherits: false; initial-value: 1; }
+    .hero-art .blk {
+      fill: var(--pop);
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: rotate(calc(7deg + var(--turn) + var(--sy, 0) * .03deg)) scale(var(--squash));
+      transition: --turn var(--hat-ms) cubic-bezier(.5, 1.6, .45, .9);
+    }
+    .hero-art .blk.turning { animation: squash var(--hat-ms) ease-in-out; }
+    @keyframes squash { 35% { --squash: .86; } 70% { --squash: 1.04; } }
+    .hero-art .ring { fill: none; stroke: var(--red); stroke-width: 6; }
+    .hero-art .tri { fill: var(--ink); }
+    .hero-art .dots { opacity: .9; }
+    .hero-art #halftone circle { fill: var(--ink); }
+
+    /* A full-width strip of shapes between sections, like a spread break. */
+    .shape-band {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 2.25rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .shape-band > * { flex: none; width: 64px; height: 64px; }
+    .shape-band .c { border-radius: 50%; background: var(--red); }
+    .shape-band .h { height: 32px; align-self: flex-end; margin-bottom: 16px; border-radius: 64px 64px 0 0; background: var(--pop); }
+    .shape-band .s { background: var(--ink); transform: rotate(calc(var(--sy, 0) * .05deg)); }
+    .shape-band .r { border-radius: 50%; border: 6px solid var(--red); }
+    .shape-band .t { background: var(--pop); clip-path: polygon(50% 0, 100% 100%, 0 100%); transform: rotate(calc(var(--sy, 0) * -.04deg)); }
+    .shape-band .stripes {
+      flex: 1;
+      min-width: 2rem;
+      background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 11px);
+      opacity: .9;
+    }
+    .shape-band .q { border-radius: 64px 0 0 0; background: var(--ink); }
+    .shape-band .label-tag {
+      width: auto;
+      height: auto;
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    /* Elsewhere gets a corner composition. */
+    #elsewhere { position: relative; }
+    .corner-art {
+      overflow: visible;
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 150px;
+      height: 150px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .corner-art .qc { fill: var(--pop); }
+    .corner-art .rg { fill: none; stroke: var(--ink); stroke-width: 3; }
+    .corner-art .dt { fill: var(--red); }
+
+    /* Each note gets a small marker: circle, square, triangle, repeating. */
+    .note time::before {
+      content: "";
+      display: inline-block;
+      width: .6rem;
+      height: .6rem;
+      margin-right: .5rem;
+      vertical-align: -.02rem;
+      background: var(--red);
+      border-radius: 50%;
+    }
+    .note:nth-child(3n+2) time::before { background: var(--pop); border-radius: 0; }
+    .note:nth-child(3n) time::before { background: var(--ink); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .note:hover time::before { background: var(--on-pop); }
+
+    /* Footer mark */
+    .colophon-mark { display: inline-flex; gap: .3rem; align-items: center; margin-right: .6rem; vertical-align: -.1rem; }
+    .colophon-mark i { display: inline-block; width: .7rem; height: .7rem; }
+    .colophon-mark i:nth-child(1) { background: var(--red); border-radius: 50%; }
+    .colophon-mark i:nth-child(2) { background: var(--pop); }
+    .colophon-mark i:nth-child(3) { background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+    @media (min-width: 821px) and (max-width: 1279px) {
+      .avatar-wrap .aside-hand {
+        right: 55%;
+        bottom: calc(100% + .75rem);
+        text-align: right;
+      }
+      .avatar-wrap .aside-hand::after { content: "↘"; margin: .1rem -1.25rem 0 0; }
+    }
+
+    @media (max-width: 820px) {
+      .avatar-wrap { margin-right: 0; }
+      .shape-band { gap: .6rem; }
+      .shape-band > * { width: 40px; height: 40px; }
+      .shape-band .h { height: 20px; margin-bottom: 10px; border-radius: 40px 40px 0 0; }
+      .shape-band .q { border-radius: 40px 0 0 0; }
+      .shape-band .r { border-width: 4px; }
+      .shape-band .hide-sm { display: none; }
+      .corner-art { width: 90px; height: 90px; top: auto; bottom: 1rem; transform: none; opacity: .9; }
+    }
+
+    @media (max-width: 820px) {
+      html { font-size: 17px; }
+      .page { padding: 0 1.25rem; }
+      .masthead .issue { display: none; }
+      .hero { grid-template-columns: 1fr; padding-top: 3rem; gap: 2rem; }
+      .avatar-wrap { justify-self: start; order: -1; }
+      .avatar-wrap .aside-hand { left: calc(100% + 1.5rem); right: auto; top: 2.5rem; bottom: auto; text-align: left; transform: rotate(5deg); }
+      .hero-art .dots { display: none; }
+      .hero-art .ring { display: none; }
+      .avatar-wrap .aside-hand::after { content: "↙"; margin-left: 0; }
+      section.block { grid-template-columns: 1fr; gap: 1rem; padding-top: 2rem; }
+      /* On one column, the label becomes a sticky bar under the masthead. */
+      .label {
+        top: var(--mast-h);
+        z-index: 10;
+        background: var(--paper);
+        padding: .6rem 0;
+        margin: 0 -1.25rem;
+        padding-left: 1.25rem;
+        border-bottom: 1px solid var(--rule);
+      }
+      .note { grid-template-columns: 1fr; gap: .35rem; }
+      .footnotes { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <a href="#top">P.S.A.</a>
+      <span class="issue">Issue No. 2 &middot; December 2026</span>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#notes">Notes</a>
+        <a href="#elsewhere">Elsewhere</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div>
+          <h1 class="name">Pranav<br />Sricharan <em>Anand</em></h1>
+          <div class="kicker">
+            Full-stack software engineer &middot; Today's hat:
+            <button class="hat" id="hat" type="button" title="Try on the next hat" data-hat="general"><span class="hat-track"><span class="hat-word">Frontend</span></span></button>
+            <span class="sr-only">Frontend, backend, AI, DevOps, and security.</span>
+          </div>
+          <p class="lede">
+            I build software end to end, from the button you click to the
+            distributed systems behind it. AI swings the hammer faster than
+            ever. <span class="mark">Knowing where to hit</span> is still the job.<sup><a href="#fn1" id="r1">1</a></sup>
+          </p>
+        </div>
+
+        <div class="avatar-wrap">
+          <!-- Avatar sits at x 121-341, y 99-319 in this viewBox. -->
+          <svg class="hero-art" viewBox="0 0 418 385" aria-hidden="true">
+            <defs>
+              <pattern id="halftone" width="13" height="13" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r="2.6" />
+              </pattern>
+            </defs>
+            <rect class="blk" data-speed="0.06" x="196" y="176" width="186" height="186" />
+            <rect class="dots" data-speed="-0.1" x="350" y="96" width="66" height="118" fill="url(#halftone)" />
+            <circle class="ring" data-speed="0.2" cx="84" cy="168" r="20" />
+            <polygon class="tri" data-speed="-0.16" points="394,318 418,370 370,370" />
+          </svg>
+          <div class="aside-hand">that's me. close enough.</div>
+          <button class="avatar" id="avatar" aria-label="Toggle dark mode" title="Put the glasses on (G)">
+            <svg viewBox="0 0 700 700" aria-hidden="true">
+              <circle class="face" cx="350" cy="350" r="346" />
+              <path class="lens" d="M62 252 H288 L262 446 H74 Z" />
+              <path class="lens" d="M412 252 H638 L626 446 H438 Z" />
+              <g class="eye" id="el"><circle class="pupil" cx="172" cy="352" r="24" /></g>
+              <g class="eye" id="er"><circle class="pupil" cx="532" cy="352" r="24" /></g>
+              <g class="frames">
+                <path d="M62 252 H288 L262 446 H74 Z" />
+                <path d="M412 252 H638 L626 446 H438 Z" />
+                <path d="M300 290 H400" />
+              </g>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="block" id="about">
+        <div class="label"><b>§1</b>About</div>
+        <div>
+          <div class="prose">
+            <p>
+              I work across the stack as a software engineer at Amazon, on
+              systems built for scale: event-driven, asynchronous, and spread
+              over more machines than anyone wants to count. Before Amazon, I
+              spent several years at Thoughtworks, where every project was two
+              jobs at once: build the software, and leave the team better at
+              building it.<sup><a href="#fn2" id="r2">2</a></sup>
+            </p>
+            <p>
+              I'm usually the one asking <span class="mark">the awkward questions</span>
+              in a design review. Who can read this? Why is that token in the logs? What
+              happens to this data when the user leaves? An answer in the design
+              doc costs far less than a fix in production.
+            </p>
+            <p>
+              AI can now write code faster than any of us can review it. It
+              still can't tell you which code shouldn't exist, where the data
+              ends up, or what breaks at a million requests a second. I spend a
+              good part of my time on that gap: giving AI tools the context,
+              guardrails, and tests they need to produce work worth merging.
+            </p>
+            <p>
+              I like boring technology used well, tests written first, and code
+              the next person (or agent) can read without a guided tour.
+            </p>
+          </div>
+          <ul class="interests">
+            <li data-hat="general"><span><strong>The whole stack</strong>, and how a change in the UI ripples down to the database and back.</span></li>
+            <li data-hat="backend"><span><strong>Systems at scale</strong>: event-driven, asynchronous, and distributed, where "eventually" needs a definition.</span></li>
+            <li data-hat="security"><span><strong>Security by default</strong>, so problems get caught in design review instead of an incident report.</span></li>
+            <li data-hat="devops"><span><strong>Shipping it</strong>: pipelines, containers, and the boring automation that makes a Friday deploy uneventful.</span></li>
+            <li data-hat="ai"><span><strong>AI that earns its place</strong>, both inside the product and in how the team builds it.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="shape-band" aria-hidden="true">
+        <span class="label-tag">Fig. 1</span>
+        <i class="c" data-speed="0.1"></i>
+        <i class="h" data-speed="-0.06"></i>
+        <i class="s" data-speed="0.14"></i>
+        <i class="stripes"></i>
+        <i class="r hide-sm" data-speed="-0.12"></i>
+        <i class="t" data-speed="0.08"></i>
+        <i class="q hide-sm" data-speed="-0.04"></i>
+      </div>
+
+      <section class="block" id="notes">
+        <div class="label"><b>§2</b>Notes</div>
+        <div>
+          <div class="feed-head">
+            <h2>From <em>@anotherAverageDev</em><sup><a href="#fn3" id="r3">3</a></sup></h2>
+            <span class="aside-hand">22 notes, since 2021</span>
+          </div>
+          <div class="topics" role="group" aria-label="Filter notes by topic">
+            <button class="topic" type="button" aria-pressed="true"><i></i>All</button>
+            <button class="topic" type="button" data-hat="general" aria-pressed="false"><i></i>General</button>
+            <button class="topic" type="button" data-hat="backend" aria-pressed="false"><i></i>Backend</button>
+            <button class="topic" type="button" data-hat="ai" aria-pressed="false"><i></i>AI</button>
+            <button class="topic" type="button" data-hat="devops" aria-pressed="false"><i></i>DevOps</button>
+            <button class="topic" type="button" data-hat="security" aria-pressed="false"><i></i>Security</button>
+          </div>
+          <ul class="notes collapsed" id="notes-list">
+            <li class="note" data-hat="ai">
+              <time datetime="2026-06-22">22 Jun 2026</time>
+              <div>
+                <span class="topic-tag">AI</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Why do AI commit messages look like that?</a></h3>
+                <p>Where the familiar style of AI-written commit messages comes from.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a> &middot; <a href="https://www.threads.net/@anotheraveragedev" rel="noopener">Threads</a></span>
+            </li>
+            <li class="note" data-hat="general">
+              <time datetime="2024-01-28">28 Jan 2024</time>
+              <div>
+                <span class="topic-tag">General</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Semantic versioning</a></h3>
+                <p>What major, minor, and patch numbers promise, and why npm, yarn, and cargo rely on them.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="security">
+              <time datetime="2024-01-23">23 Jan 2024</time>
+              <div>
+                <span class="topic-tag">Security</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Protect against malicious short URLs</a></h3>
+                <p>See where a short URL goes before you open it.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="general">
+              <time datetime="2023-11-30">30 Nov 2023</time>
+              <div>
+                <span class="topic-tag">General</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Learn flexbox and grid by playing a game</a></h3>
+                <p>Two games by Codepip that teach CSS layout.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="devops">
+              <time datetime="2023-11-24">24 Nov 2023</time>
+              <div>
+                <span class="topic-tag">DevOps</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Quickly generate .gitignore files</a></h3>
+                <p>A ready-made .gitignore for your next project.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="devops">
+              <time datetime="2023-11-22">22 Nov 2023</time>
+              <div>
+                <span class="topic-tag">DevOps</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Syntax highlighting for files in the terminal</a></h3>
+                <p>Readable, highlighted file output with bat.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="security">
+              <time datetime="2023-09-08">08 Sep 2023</time>
+              <div>
+                <span class="topic-tag">Security</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">HTTP 403 or 404: which is best for security?</a></h3>
+                <p>Hiding whether a resource exists, without leaving users confused.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="backend">
+              <time datetime="2023-09-06">06 Sep 2023</time>
+              <div>
+                <span class="topic-tag">Backend</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">jshell for Java</a></h3>
+                <p>Try out Java code from the command line, no IDE needed.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="devops">
+              <time datetime="2023-09-03">03 Sep 2023</time>
+              <div>
+                <span class="topic-tag">DevOps</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Finding bugs quickly using git bisect</a></h3>
+                <p>Let git binary-search your history for the commit that broke things.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="devops">
+              <time datetime="2023-09-01">01 Sep 2023</time>
+              <div>
+                <span class="topic-tag">DevOps</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">git log --oneline</a></h3>
+                <p>A one-line-per-commit view of the history.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="general">
+              <time datetime="2023-08-31">31 Aug 2023</time>
+              <div>
+                <span class="topic-tag">General</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Aborting HTTP requests in JavaScript</a></h3>
+                <p>Cancelling fetch and Axios requests with AbortController.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="backend">
+              <time datetime="2023-08-27">27 Aug 2023</time>
+              <div>
+                <span class="topic-tag">Backend</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Tracing logs across multiple microservices</a></h3>
+                <p>Following one request through many services with a correlation ID.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="backend">
+              <time datetime="2023-08-25">25 Aug 2023</time>
+              <div>
+                <span class="topic-tag">Backend</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Creating small, random unique IDs</a></h3>
+                <p>Short, URL-friendly IDs for resources with nanoid.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="general">
+              <time datetime="2023-08-11">11 Aug 2023</time>
+              <div>
+                <span class="topic-tag">General</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Beautiful image loading for web devs</a></h3>
+                <p>Blurhash placeholders while lazy-loaded images arrive.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="devops">
+              <time datetime="2022-02-13">13 Feb 2022</time>
+              <div>
+                <span class="topic-tag">DevOps</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Avoiding accidental deletes in the terminal</a></h3>
+                <p>A safety net for rm in bash, zsh, or fish.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="backend">
+              <time datetime="2021-09-10">10 Sep 2021</time>
+              <div>
+                <span class="topic-tag">Backend</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Quick REST API server</a></h3>
+                <p>Prototype a frontend against a mock backend with json-server.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="backend">
+              <time datetime="2021-08-31">31 Aug 2021</time>
+              <div>
+                <span class="topic-tag">Backend</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Useful Python shorthands</a></h3>
+                <p>Python&#x27;s syntactic sugar for everyday conditions and values.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="backend">
+              <time datetime="2021-08-25">25 Aug 2021</time>
+              <div>
+                <span class="topic-tag">Backend</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Python decorators</a></h3>
+                <p>Do more with Python and cut down on duplication.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="devops">
+              <time datetime="2021-08-22">22 Aug 2021</time>
+              <div>
+                <span class="topic-tag">DevOps</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Sharing your local website</a></h3>
+                <p>Tunnel a local server to the outside world with ngrok for quick feedback.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="devops">
+              <time datetime="2021-08-21">21 Aug 2021</time>
+              <div>
+                <span class="topic-tag">DevOps</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Rewriting history in git</a></h3>
+                <p>Cleaning up commits with interactive rebase.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="devops">
+              <time datetime="2021-08-21">21 Aug 2021</time>
+              <div>
+                <span class="topic-tag">DevOps</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Git rebase</a></h3>
+                <p>What rebase does, and how to use it.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+            <li class="note" data-hat="general">
+              <time datetime="2021-08-21">21 Aug 2021</time>
+              <div>
+                <span class="topic-tag">General</span>
+                <h3><a href="https://instagram.com/anotherAverageDev" rel="noopener">Hello world</a></h3>
+                <p>Why I started sharing what I learn.</p>
+              </div>
+              <span class="src"><a href="https://instagram.com/anotherAverageDev" rel="noopener">IG</a></span>
+            </li>
+          </ul>
+          <button class="more" id="more" type="button" aria-controls="notes-list" aria-expanded="false">All 22 notes &darr;</button>
+        </div>
+      </section>
+
+      <section class="block" id="elsewhere">
+        <div class="label"><b>§3</b>Elsewhere</div>
+        <svg class="corner-art" viewBox="0 0 150 150" aria-hidden="true">
+          <path class="qc" data-speed="0.05" d="M150 30 A120 120 0 0 0 30 150 L150 150 Z" />
+          <circle class="rg" data-speed="-0.14" cx="62" cy="52" r="30" />
+          <circle class="dt" data-speed="0.22" cx="128" cy="14" r="8" />
+        </svg>
+        <ul class="links">
+          <li><a href="https://github.com/pranavsricharan" rel="noopener">GitHub</a><span>code</span></li>
+          <li><a href="https://linkedin.com/in/pranavsricharan" rel="noopener">LinkedIn</a><span>work</span></li>
+          <li><a href="https://instagram.com/anotherAverageDev" rel="noopener">Instagram</a><span>notes</span></li>
+          <li><a href="https://www.threads.net/@anotheraveragedev" rel="noopener">Threads</a><span>same notes</span></li>
+        </ul>
+      </section>
+
+      <ol class="footnotes">
+        <li id="fn1"><b>1.</b> From the old story of the engineer who sent a $10,000 bill: $1 for tapping with the hammer, $9,999 for knowing where to tap. The tools have changed since. The ratio hasn't. <a href="#r1">&uarr;</a></li>
+        <li id="fn2"><b>2.</b> Mostly Java, Python, and TypeScript, with Spring Boot, React, Kafka, and OpenSearch doing a lot of the work. <a href="#r2">&uarr;</a></li>
+        <li id="fn3"><b>3.</b> It's a name, not a performance review. <a href="#r3">&uarr;</a></li>
+      </ol>
+    </main>
+
+    <footer>
+      <span><span class="colophon-mark" aria-hidden="true"><i></i><i></i><i></i></span>Set in Fraunces &amp; IBM Plex Mono. Written by hand, no templates.</span>
+      <span>Click the glasses, or press <kbd>G</kbd>, to change the lights.</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var avatar = document.getElementById("avatar");
+      var eyes = [document.getElementById("el"), document.getElementById("er")];
+      var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Theme toggle: click the glasses or press G.
+      function toggleTheme() {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        localStorage.setItem("theme", next);
+        blink();
+      }
+      avatar.addEventListener("click", toggleTheme);
+      window.addEventListener("keydown", function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName))) return;
+        if (e.code === "KeyG" || (e.key && e.key.toLowerCase() === "g")) {
+          e.preventDefault();
+          toggleTheme();
+        }
+      }, true);
+
+      // Pupils follow the cursor.
+      if (!reduce) {
+        document.addEventListener("pointermove", function (e) {
+          var r = avatar.getBoundingClientRect();
+          var dx = e.clientX - (r.left + r.width / 2);
+          var dy = e.clientY - (r.top + r.height / 2);
+          var d = Math.hypot(dx, dy) || 1;
+          var k = Math.min(1, d / 400);
+          var x = (dx / d) * 48 * k, y = (dy / d) * 40 * k;
+          eyes.forEach(function (g) { g.style.transform = "translate(" + x + "px," + y + "px)"; });
+        });
+      }
+
+      // Blink every few seconds, sometimes twice.
+      function blink() {
+        if (reduce) return;
+        avatar.classList.remove("blink");
+        void avatar.offsetWidth; // restart the animation
+        avatar.classList.add("blink");
+      }
+      avatar.addEventListener("animationend", function () { avatar.classList.remove("blink"); });
+      avatar.addEventListener("pointerenter", blink);
+      (function loop() {
+        setTimeout(function () {
+          blink();
+          if (Math.random() < 0.25) setTimeout(blink, 320);
+          loop();
+        }, 2500 + Math.random() * 3500);
+      })();
+
+      // Shapes drift with scroll. Each [data-speed] shape moves by
+      // speed x (its distance from the viewport centre), so shapes at
+      // different speeds separate into layers as you scroll.
+      if (!reduce) {
+        var layers = [].slice.call(document.querySelectorAll("[data-speed]")).map(function (el) {
+          return { el: el, speed: parseFloat(el.dataset.speed), y: 0, centre: 0 };
+        });
+        var measure = function () {
+          layers.forEach(function (l) {
+            var r = l.el.getBoundingClientRect();
+            // Remove the current offset so the measurement doesn't feed back into itself.
+            l.centre = r.top + r.height / 2 + scrollY - l.y;
+          });
+        };
+        var update = function () {
+          var mid = scrollY + innerHeight / 2;
+          root.style.setProperty("--sy", Math.round(scrollY));
+          layers.forEach(function (l) {
+            var y = Math.max(-80, Math.min(80, (mid - l.centre) * l.speed));
+            if (Math.abs(y - l.y) < 0.5) return;
+            l.y = y;
+            l.el.style.setProperty("--py", y.toFixed(1) + "px");
+          });
+        };
+        var ticking = false;
+        var onScroll = function () {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () { update(); ticking = false; });
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", function () { measure(); onScroll(); });
+        window.addEventListener("load", function () { measure(); update(); });
+        // Re-measure whenever the page height changes: expanding or
+        // filtering notes, fonts loading, images arriving. Otherwise shapes
+        // below the change keep using their old positions.
+        if ("ResizeObserver" in window) {
+          var lastH = 0;
+          new ResizeObserver(function () {
+            var h = document.body.offsetHeight;
+            if (h === lastH) return;
+            lastH = h;
+            measure(); update();
+          }).observe(document.body);
+        }
+        measure(); update();
+      }
+
+      // ---------- Hats ----------
+      // The hero tag cycles through hats while the hero is on screen.
+      // Clicking it takes manual control. Hovering an interest or picking
+      // a note topic previews that colour; leaving restores the resting hat.
+      var HATS = ["general", "backend", "ai", "devops", "security"];
+      var WORDS = { general: "Frontend", backend: "Backend", devops: "DevOps", security: "Security", ai: "AI" };
+      var hatBtn = document.getElementById("hat");
+      var track = hatBtn.querySelector(".hat-track");
+      track.style.width = track.firstElementChild.offsetWidth + "px";
+
+      // Swap the tag's word and colour with a roll and a wipe.
+      function setTag(h) {
+        var cs = getComputedStyle(hatBtn);
+        hatBtn.style.setProperty("--hat-from", cs.getPropertyValue("--pop"));
+        hatBtn.style.setProperty("--hat-from-text", cs.getPropertyValue("--on-pop"));
+        hatBtn.dataset.hat = h;
+
+        var old = track.querySelector(".hat-word:not(.out)");
+        var word = document.createElement("span");
+        word.className = "hat-word in";
+        word.textContent = WORDS[h];
+        track.appendChild(word);
+        track.style.width = word.offsetWidth + "px";
+
+        if (reduce) { old.remove(); return; }
+        old.classList.remove("in");
+        old.classList.add("out");
+        setTimeout(function () { old.remove(); }, 400);
+        hatBtn.classList.remove("wiping"); void hatBtn.offsetWidth; hatBtn.classList.add("wiping");
+      }
+      hatBtn.addEventListener("animationend", function (e) {
+        if (e.target !== hatBtn) return;
+        hatBtn.style.removeProperty("--hat-from");
+        hatBtn.classList.remove("wiping");
+      });
+      var idx = 0, timer = null, heroVisible = true, manual = false, filterHat = null;
+
+      function apply(h) {
+        if (h === lastHat) return;
+        lastHat = h;
+        root.dataset.hat = h;
+        turnSquare();
+      }
+      function resting() {
+        if (filterHat) return filterHat;
+        return (heroVisible || manual) ? HATS[idx] : "general";
+      }
+      var square = document.querySelector(".hero-art .blk");
+      var turns = 0, lastHat = root.dataset.hat;
+      function turnSquare() {
+        if (reduce) return;
+        turns += 1;
+        square.style.setProperty("--turn", turns * 90 + "deg");
+        square.classList.remove("turning"); void square.getBoundingClientRect(); square.classList.add("turning");
+      }
+      square.addEventListener("animationend", function () { square.classList.remove("turning"); });
+      function show(i) {
+        idx = (i + HATS.length) % HATS.length;
+        setTag(HATS[idx]);
+        apply(resting());
+      }
+      function start() {
+        if (reduce || timer || manual || !heroVisible) return;
+        timer = setInterval(function () { show(idx + 1); }, 3200);
+      }
+      function stop() { clearInterval(timer); timer = null; }
+
+      hatBtn.addEventListener("click", function () { manual = true; stop(); show(idx + 1); });
+      hatBtn.addEventListener("mouseenter", stop);
+      hatBtn.addEventListener("mouseleave", start);
+      hatBtn.addEventListener("focus", stop);
+      hatBtn.addEventListener("blur", start);
+
+      new IntersectionObserver(function (entries) {
+        heroVisible = entries[0].isIntersecting;
+        if (heroVisible) start(); else stop();
+        apply(resting());
+      }, { threshold: 0.35 }).observe(document.querySelector(".hero"));
+
+      document.querySelectorAll(".interests li[data-hat]").forEach(function (li) {
+        li.addEventListener("mouseenter", function () { apply(li.dataset.hat); });
+        li.addEventListener("mouseleave", function () { apply(resting()); });
+      });
+
+      var topics = document.querySelectorAll(".topic");
+      var notes = document.querySelectorAll(".note");
+      var list = document.getElementById("notes-list");
+      var more = document.getElementById("more");
+      var expanded = false;
+      more.addEventListener("click", function () {
+        expanded = !expanded;
+        list.classList.toggle("collapsed", !expanded);
+        more.setAttribute("aria-expanded", expanded);
+        more.innerHTML = expanded ? "Fewer notes &uarr;" : "All " + notes.length + " notes &darr;";
+      });
+      topics.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          filterHat = btn.dataset.hat || null;
+          topics.forEach(function (b) { b.setAttribute("aria-pressed", b === btn); });
+          notes.forEach(function (n) { n.hidden = !!filterHat && n.dataset.hat !== filterHat; });
+          list.classList.toggle("collapsed", !filterHat && !expanded);
+          more.hidden = !!filterHat;
+          apply(resting());
+        });
+      });
+
+      start();
+
+      // Highlight the nav link for the section in view.
+      var links = document.querySelectorAll(".masthead nav a");
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          links.forEach(function (a) { a.classList.toggle("active", a.hash === "#" + en.target.id); });
+        });
+      }, { rootMargin: "-40% 0px -55% 0px" });
+      document.querySelectorAll("section.block").forEach(function (s) { io.observe(s); });
+    })();
+  </script>
+</body>
+</html>
