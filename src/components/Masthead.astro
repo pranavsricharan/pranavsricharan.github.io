@@ -1,0 +1,25 @@
+---
+interface Props {
+  current: 'home' | 'notes' | 'other';
+}
+const { current } = Astro.props;
+
+// On the homepage the links scroll to sections; elsewhere they go home first.
+const onHome = current === 'home';
+const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+---
+
+<header class="masthead">
+  <a href={onHome ? '#top' : '/'}>P.S.A.</a>
+  <span class="issue">Issue No. 2 &middot; December 2026</span>
+  <nav aria-label="Main">
+    <a href={href('about')}>About</a>
+    <a
+      href="/notes/"
+      class:list={{ active: current === 'notes' }}
+      aria-current={current === 'notes' ? 'page' : undefined}
+      data-section="notes">Notes</a
+    >
+    <a href={href('elsewhere')}>Elsewhere</a>
+  </nav>
+</header>

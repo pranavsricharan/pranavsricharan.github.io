@@ -1,0 +1,686 @@
+/* Red comes from the favicon. It is the one accent in the chrome.
+   --pop is the hat colour. It only appears where it means a hat or a
+   topic: the avatar's square, the hat tag, the highlighter in the hero,
+   topic tags, filter dots and the numbered interests.
+   --on-pop is the text colour used on top of --pop.
+   Spacing is in px on a 4px grid. Type sizes stay in rem. */
+:root {
+  --paper: #f0f0d5;
+  --ink: #17170f;
+  --muted: #5c5b4c;
+  --rule: #d5d4b6;
+  --red: #e84c3d;
+  --red-ink: #b8382a;   /* red for small text, 4.5:1 on paper */
+  --pop-l: .474; --pop-c: .223; --pop-h: 268;
+  --pop: oklch(var(--pop-l) var(--pop-c) var(--pop-h));
+  --on-pop: #ffffff;
+  --serif: "Fraunces", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --hand: "Caveat", cursive;
+  --measure: 38rem;
+  --mast-h: 56px;
+  --rail: 200px;        /* width of the sticky section labels */
+  --rail-gap: 48px;
+  /* One curve for all motion. */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+[data-theme="dark"] {
+  --paper: #1e2130;
+  --ink: #eceef5;
+  --muted: #9a9fb5;
+  --rule: #33384d;
+  --red: #f05a4a;
+  --red-ink: #f26b5c;
+  --pop-l: .687; --pop-c: .165; --pop-h: 274;
+  --on-pop: #141726;
+}
+
+/* ---------- Hats ----------
+   Each hat (and each note topic) sets the second colour.
+   data-hat works on <html> for the whole page, or on any element
+   to colour just that element, e.g. a note's topic tag.
+   The colour is animated as three numbers (OKLCH lightness, chroma, hue)
+   instead of one colour, so a change travels around the colour wheel and
+   stays vivid. Blending hex values in RGB went through grey and brown.
+   All colour transitions live here, on the root, so every element
+   changes in step. Elements must not add their own colour transitions:
+   they would restart every frame and fall behind. */
+@property --pop-l { syntax: "<number>"; inherits: true; initial-value: .474; }
+@property --pop-c { syntax: "<number>"; inherits: true; initial-value: .223; }
+@property --pop-h { syntax: "<number>"; inherits: true; initial-value: 268; }
+@property --on-pop { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --paper { syntax: "<color>"; inherits: true; initial-value: #f0f0d5; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #17170f; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #5c5b4c; }
+@property --rule { syntax: "<color>"; inherits: true; initial-value: #d5d4b6; }
+@property --red { syntax: "<color>"; inherits: true; initial-value: #e84c3d; }
+@property --red-ink { syntax: "<color>"; inherits: true; initial-value: #b8382a; }
+:root {
+  --hat-ms: .5s;
+  transition:
+    --pop-l var(--hat-ms) var(--ease),
+    --pop-c var(--hat-ms) var(--ease),
+    --pop-h var(--hat-ms) var(--ease),
+    /* Text on the colour flips once, halfway, instead of fading through grey. */
+    --on-pop 0s linear calc(var(--hat-ms) / 2),
+    --paper .4s var(--ease), --ink .4s var(--ease), --muted .4s var(--ease),
+    --rule .4s var(--ease), --red .4s var(--ease), --red-ink .4s var(--ease);
+}
+
+/* --pop has to be rebuilt wherever the numbers change; an inherited
+   --pop would carry the root's colour into a note's topic tag. */
+[data-hat] { --pop: oklch(var(--pop-l) var(--pop-c) var(--pop-h)); }
+/* Hues are spread round the wheel and lightness kept in a narrower band,
+   so no colour shouts over the others. Cycle order puts the most
+   different colours next to each other: general > backend > AI > DevOps > security. */
+[data-hat="general"]  { --pop-l: .474; --pop-c: .223; --pop-h: 268; --on-pop: #ffffff; }
+[data-hat="backend"]  { --pop-l: .700; --pop-c: .190; --pop-h: 150; --on-pop: #06170c; }
+[data-hat="ai"]       { --pop-l: .600; --pop-c: .250; --pop-h: 320; --on-pop: #ffffff; }
+[data-hat="devops"]   { --pop-l: .720; --pop-c: .130; --pop-h: 222; --on-pop: #071a20; }
+[data-hat="security"] { --pop-l: .760; --pop-c: .160; --pop-h:  72; --on-pop: #16140a; }
+[data-theme="dark"][data-hat="general"],  [data-theme="dark"] [data-hat="general"]  { --pop-l: .687; --pop-c: .165; --pop-h: 274; --on-pop: #141726; }
+[data-theme="dark"][data-hat="backend"],  [data-theme="dark"] [data-hat="backend"]  { --pop-l: .790; --pop-c: .180; --pop-h: 152; --on-pop: #06170c; }
+[data-theme="dark"][data-hat="ai"],       [data-theme="dark"] [data-hat="ai"]       { --pop-l: .720; --pop-c: .190; --pop-h: 322; --on-pop: #141726; }
+[data-theme="dark"][data-hat="devops"],   [data-theme="dark"] [data-hat="devops"]   { --pop-l: .800; --pop-c: .125; --pop-h: 215; --on-pop: #071a20; }
+[data-theme="dark"][data-hat="security"], [data-theme="dark"] [data-hat="security"] { --pop-l: .830; --pop-c: .150; --pop-h:  82; --on-pop: #16140a; }
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 18px; scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 14;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: inherit; text-decoration-color: var(--red); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+a:hover { color: var(--red-ink); }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--pop); color: var(--on-pop); }
+[id] { scroll-margin-top: var(--mast-h); }
+.nowrap { white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Small mono text: meta, labels, dates. Sentence case, no tracking. */
+.masthead, .kicker, .label, .topic, .topic-tag, .note time, .note .src,
+.more, .links span, footer, .shape-band .label-tag {
+  font-family: var(--mono);
+  letter-spacing: 0;
+}
+
+.page {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ---------- Masthead (sticky) ---------- */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--mast-h);
+  /* Equal side columns keep the issue line at the true centre,
+     however wide the logo and nav are. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+  font-size: .78rem;
+}
+.masthead > a { justify-self: start; }
+.masthead a { text-decoration: none; }
+.masthead > a { font-weight: 500; }
+.masthead nav { display: flex; gap: 24px; justify-self: end; }
+.masthead nav a {
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  transition: border-color .15s var(--ease);
+}
+.masthead nav a:hover { color: var(--ink); border-bottom-color: var(--rule); }
+.masthead nav a.active { border-bottom-color: var(--red); }
+.masthead .issue { color: var(--muted); }
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 48px;
+  align-items: end;
+  padding: 96px 0 64px;
+  border-bottom: 1px solid var(--rule);
+}
+.name {
+  font-size: clamp(3rem, 8.5vw, 7.25rem);
+  line-height: .92;
+  font-weight: 400;
+  letter-spacing: -.03em;
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+}
+/* Red, in a lighter cut, echoing the light-weight surname on the old site. */
+.name em { font-style: normal; font-weight: 300; color: var(--red); }
+.kicker {
+  font-size: .83rem;
+  color: var(--ink);
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  max-width: var(--measure);
+}
+
+/* Hero hat tag. On each change:
+   - the new colour wipes across the tag from left to right,
+   - the old word rolls up and out while the new one rises in.
+   The tag carries its own data-hat, so it always matches its word even
+   while the page colour is still fading or previewing another hat. */
+.hat {
+  font: inherit;
+  position: relative;
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 8px;
+  font-weight: 500;
+  border: 0;
+  border-radius: 4px;
+  background: var(--hat-from, var(--pop));
+  color: var(--on-pop);
+  cursor: pointer;
+  vertical-align: baseline;
+  clip-path: inset(0 round 4px);   /* clips the rolling words without moving the baseline */
+}
+.hat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pop);
+}
+.hat.wiping::before { animation: hat-wipe .4s var(--ease) both; }
+@keyframes hat-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.hat:active { transform: scale(.97); }
+.hat:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hat-track {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  white-space: nowrap;
+  text-align: left;
+}
+.hat-word { display: inline-block; }
+.hat-word.in { animation: word-in .4s var(--ease) both; }
+.hat-word.out {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--hat-from-text);
+  animation: word-out .3s var(--ease) both;
+}
+@keyframes word-in { from { transform: translateY(110%); } }
+@keyframes word-out { to { transform: translateY(-110%); } }
+
+/* Highlighter stroke, slightly uneven like a real marker. The hero
+   lede is the only place it is used. */
+.mark {
+  background: linear-gradient(var(--pop), var(--pop)) 0 60% / 100% 90% no-repeat;
+  border-radius: .12em .35em .18em .3em;
+  color: var(--on-pop);
+  padding: 0 .1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.lede {
+  max-width: var(--measure);
+  margin-top: 24px;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  font-variation-settings: "opsz" 24;
+}
+
+/* ---------- Avatar ---------- */
+.avatar-wrap { position: relative; justify-self: end; isolation: isolate; margin-right: 72px; }
+.avatar {
+  position: relative;
+  z-index: 1;
+  width: clamp(150px, 18vw, 220px);
+  aspect-ratio: 1;
+  display: block;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  /* A ring in the paper colour cuts the face out of the shapes behind
+     it, so the face reads first. */
+  box-shadow: 0 0 0 6px var(--paper);
+  transition: transform .18s var(--ease);
+}
+.avatar:hover { transform: rotate(-3deg); }
+.avatar:active { transform: rotate(-3deg) scale(.97); }
+.avatar:focus-visible { outline: 2px dashed var(--red); outline-offset: 8px; border-radius: 50%; }
+.avatar svg { width: 100%; height: 100%; display: block; }
+.avatar .face { fill: var(--red); }
+.avatar .frames { fill: none; stroke: #121212; stroke-width: 30; stroke-linejoin: round; stroke-linecap: round; }
+.avatar .lens { fill: #fff; opacity: 0; transition: opacity .3s var(--ease); }
+[data-theme="dark"] .avatar .lens { opacity: .14; }
+.avatar .eye { transition: transform .08s linear; }
+.avatar .pupil {
+  fill: #121212;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.avatar.blink .pupil { animation: blink .24s ease-in-out; }
+@keyframes blink {
+  0%, 100% { transform: scale(1, 1); }
+  45%, 55% { transform: scale(1.6, .12); }
+}
+
+.aside-hand {
+  font-family: var(--hand);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  color: var(--muted);
+  transform: rotate(-4deg);
+}
+.avatar-wrap .aside-hand {
+  position: absolute;
+  z-index: 2;
+  right: calc(100% + 20px);
+  bottom: 4px;
+  width: 7rem;
+  text-align: right;
+}
+.avatar-wrap .aside-hand::after {
+  content: "↗";
+  display: block;
+  margin: 2px -12px 0 0;
+  font-size: 1.6rem;
+}
+
+/* Flat, hard-edged shapes in red, ink and the hat colour.
+   --py is a per-shape vertical offset for parallax, set from JS.
+   The translate property composes with each shape's own rotate. */
+[data-speed] { translate: 0 var(--py, 0px); will-change: translate; }
+.hero-art {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  left: -55%;
+  top: -45%;
+  width: 190%;
+  height: 175%;
+  overflow: visible;
+}
+/* --turn grows by 90deg on each hat change. A square looks the same after
+   a quarter turn, so it spins and lands back at its usual tilt. */
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.hero-art .blk {
+  fill: var(--pop);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(calc(7deg + var(--turn)));
+  transition: --turn var(--hat-ms) var(--ease);
+}
+.hero-art .ring { fill: none; stroke: var(--red); stroke-width: 6; }
+.hero-art .tri { fill: var(--ink); }
+.hero-art .halftone circle { fill: var(--ink); }
+
+/* ---------- Sections with sticky labels ---------- */
+section.block {
+  display: grid;
+  grid-template-columns: var(--rail) 1fr;
+  gap: var(--rail-gap);
+  padding: 64px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.label {
+  position: sticky;
+  top: calc(var(--mast-h) + 24px);
+  align-self: start;
+  font-size: .78rem;
+  font-weight: 500;
+  color: var(--ink);
+  padding-top: 8px;
+}
+.label b {
+  color: var(--red-ink);
+  font-weight: 500;
+  margin-right: 8px;
+}
+.prose { max-width: var(--measure); }
+.prose p + p { margin-top: 16px; }
+.prose p:first-child::first-letter {
+  float: left;
+  font-size: 3.6rem;
+  line-height: .85;
+  padding: 4px 8px 0 0;
+  font-weight: 500;
+  color: var(--red);
+  font-variation-settings: "opsz" 144, "WONK" 1;
+}
+sup { line-height: 0; }
+sup a { font-family: var(--mono); font-size: .65rem; text-decoration: none; color: var(--red-ink); }
+
+/* Interests: numbered in the colour of the hat each one belongs to.
+   Hovering one previews that hat across the page (see script). */
+.interests {
+  list-style: none;
+  margin-top: 32px;
+  counter-reset: i;
+  max-width: var(--measure);
+}
+.interests li {
+  counter-increment: i;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  padding: 16px 0;
+  border-top: 1px dashed var(--rule);
+}
+.interests li::before {
+  content: counter(i, lower-roman);
+  justify-self: start;
+  align-self: start;
+  margin-top: 4px;
+  min-width: 28px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
+  background: var(--pop);
+  color: var(--on-pop);
+}
+.interests strong { font-weight: 600; }
+
+/* ---------- Notes feed ---------- */
+.feed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.feed-head h2 {
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -.01em;
+  font-variation-settings: "opsz" 96, "WONK" 1;
+}
+.feed-head h2 em { font-style: normal; color: var(--red); }
+.feed-head .aside-hand { transform: rotate(2deg); }
+
+.topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.topic {
+  font-size: .75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .15s var(--ease);
+}
+.topic i { width: 8px; height: 8px; border-radius: 50%; background: var(--pop); }
+/* "All" gets an empty ring instead of a colour. */
+.topic:not([data-hat]) i { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+.topic:hover { border-color: var(--ink); }
+.topic:active { transform: scale(.97); }
+.topic[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.topic-tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--pop);
+  color: var(--on-pop);
+  font-size: .67rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.notes { list-style: none; margin-top: 24px; border-bottom: 1px solid var(--rule); }
+.note {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  gap: 24px;
+  align-items: baseline;
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+}
+.note[hidden] { display: none; }
+.note time, .note .src {
+  font-size: .75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.note time { white-space: nowrap; }
+.note .src a { text-decoration: none; }
+.note .src a:hover { color: var(--red-ink); }
+.note h3 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variation-settings: "opsz" 36;
+}
+.note h3 a { text-decoration: none; }
+.note h3 a:hover { color: inherit; text-decoration: underline; text-decoration-color: var(--red); }
+.note p { color: var(--muted); margin-top: 4px; font-size: .9rem; }
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  margin-top: 20px;
+  font-size: .75rem;
+  color: var(--ink);
+  background: none;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color .15s var(--ease), color .15s var(--ease);
+}
+.more:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
+.more:active { transform: scale(.97); }
+
+/* ---------- Elsewhere ---------- */
+.elsewhere { position: relative; }
+.links { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 32px; font-size: 1.25rem; }
+.links span { font-size: .75rem; color: var(--muted); margin-left: 8px; }
+
+.corner-art {
+  overflow: visible;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.corner-art .qc { fill: var(--pop); }
+.corner-art .rg { fill: none; stroke: var(--ink); stroke-width: 3; }
+.corner-art .dt { fill: var(--red); }
+
+/* ---------- A full-width strip of shapes between sections ---------- */
+.shape-band {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.shape-band > * { flex: none; width: 64px; height: 64px; }
+.shape-band .c { border-radius: 50%; background: var(--red); }
+.shape-band .h { height: 32px; align-self: flex-end; margin-bottom: 16px; border-radius: 64px 64px 0 0; background: var(--pop); }
+.shape-band .s { background: var(--ink); }
+.shape-band .r { border-radius: 50%; border: 6px solid var(--red); }
+.shape-band .t { background: var(--pop); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.shape-band .stripes {
+  flex: 1;
+  min-width: 32px;
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 12px);
+}
+.shape-band .q { border-radius: 64px 0 0 0; background: var(--ink); }
+.shape-band .label-tag {
+  width: auto;
+  height: auto;
+  font-size: .75rem;
+  color: var(--muted);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* ---------- Footnotes + colophon ---------- */
+.footnotes {
+  font-size: .85rem;
+  color: var(--muted);
+  list-style: none;
+  padding: 32px 0 0;
+  max-width: var(--measure);
+  margin-left: calc(var(--rail) + var(--rail-gap));
+}
+.footnotes li { margin-bottom: 8px; }
+.footnotes li b { font-family: var(--mono); color: var(--red-ink); font-weight: 500; margin-right: 8px; }
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 32px 0 48px;
+  margin-top: 32px;
+  border-top: 1px solid var(--ink);
+  font-size: .75rem;
+  color: var(--muted);
+}
+kbd {
+  font-family: var(--mono);
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.colophon-mark { display: inline-flex; gap: 4px; align-items: center; margin-right: 8px; vertical-align: -2px; }
+.colophon-mark i { display: inline-block; width: 12px; height: 12px; }
+.colophon-mark i:nth-child(1) { background: var(--red); border-radius: 50%; }
+.colophon-mark i:nth-child(2) { background: var(--pop); }
+.colophon-mark i:nth-child(3) { background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+/* ---------- Notes archive (/notes/) ---------- */
+.archive-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 48px;
+  align-items: start;
+  padding: 64px 0 40px;
+  border-bottom: 1px solid var(--rule);
+}
+/* A smaller, bare face on inner pages: no shapes, no handwritten note. */
+.archive-head .avatar-wrap { margin-right: 0; }
+.archive-head .avatar { width: 112px; }
+.archive-head .aside-hand { display: none; }
+.filter-status { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+.archive-head .filter-status { margin-top: 16px; }
+.archive-head .back { font-family: var(--mono); font-size: .75rem; color: var(--muted); text-decoration: none; }
+.archive-head .back:hover { color: var(--red-ink); }
+.archive-head h1 {
+  margin-top: 24px;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -.03em;
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+}
+.archive-head h1 span { font-weight: 300; color: var(--red); }
+.archive-head p { margin-top: 16px; max-width: var(--measure); color: var(--muted); }
+.archive-head .topics { margin-top: 32px; }
+.year { display: grid; grid-template-columns: var(--rail) 1fr; gap: var(--rail-gap); padding: 40px 0 8px; }
+.year[hidden] { display: none; }
+.year h2 {
+  position: sticky;
+  top: calc(var(--mast-h) + 24px);
+  align-self: start;
+  font-family: var(--mono);
+  font-size: .78rem;
+  font-weight: 500;
+  padding-top: 24px;
+}
+.year .notes { margin-top: 0; border-bottom: 0; }
+.year .note { border-top: 0; border-bottom: 1px solid var(--rule); }
+.archive-empty { padding: 48px 0; color: var(--muted); }
+
+/* ---------- Responsive ---------- */
+@media (min-width: 821px) and (max-width: 1279px) {
+  .avatar-wrap .aside-hand {
+    right: 55%;
+    bottom: calc(100% + 12px);
+    text-align: right;
+  }
+  .avatar-wrap .aside-hand::after { content: "↘"; margin: 2px -20px 0 0; }
+}
+
+@media (max-width: 820px) {
+  html { font-size: 17px; }
+  .page { padding: 0 20px; }
+  .masthead { grid-template-columns: auto 1fr; }
+  .masthead .issue { display: none; }
+  .masthead nav { gap: 16px; }
+  .hero { grid-template-columns: 1fr; padding: 48px 0 48px; gap: 32px; }
+  /* Avatar on the right, note on its left as on desktop. The side and
+     bottom margins leave room for the square and triangle, which
+     stick out past the face, so they never touch the name. */
+  .avatar-wrap { justify-self: end; order: -1; margin: 0 48px 24px 0; }
+  .avatar { width: 136px; }
+  .avatar-wrap .aside-hand { right: calc(100% + 16px); bottom: 0; width: 6.5rem; }
+  .hero-art .dots, .hero-art .ring { display: none; }
+  section.block { grid-template-columns: 1fr; gap: 16px; padding: 32px 0 48px; }
+  /* On one column, the label becomes a sticky bar under the masthead. */
+  .label {
+    top: var(--mast-h);
+    z-index: 10;
+    background: var(--paper);
+    padding: 8px 20px;
+    margin: 0 -20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .note { grid-template-columns: 1fr; gap: 4px; }
+  .footnotes { margin-left: 0; }
+  .shape-band { gap: 8px; }
+  .shape-band > * { width: 40px; height: 40px; }
+  .shape-band .h { height: 20px; margin-bottom: 10px; border-radius: 40px 40px 0 0; }
+  .shape-band .q { border-radius: 40px 0 0 0; }
+  .shape-band .r { border-width: 4px; }
+  .shape-band .hide-sm { display: none; }
+  .corner-art { width: 88px; height: 88px; top: auto; bottom: 16px; transform: none; }
+  .archive-head { grid-template-columns: 1fr; padding: 40px 0 32px; gap: 24px; }
+  .archive-head .avatar-wrap { order: -1; justify-self: end; margin: 0; }
+  .archive-head .avatar { width: 88px; }
+  .year { grid-template-columns: 1fr; gap: 0; padding-top: 24px; }
+  .year h2 { position: static; padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- 404 ---------- */
+.lost { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; padding: 96px 0; }
+.lost h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -.03em;
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+}
+.lost h1 span { font-weight: 300; color: var(--red); }
+.lost p { margin-top: 16px; max-width: var(--measure); }
+.lost .aside-hand { display: none; }
+.lost .avatar-wrap { margin-right: 0; }
+@media (max-width: 820px) {
+  .lost { grid-template-columns: 1fr; padding: 48px 0; }
+  .lost .avatar-wrap { order: -1; justify-self: start; }
+  .lost .avatar { width: 112px; }
+}

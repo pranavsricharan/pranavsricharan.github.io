@@ -1,0 +1,29 @@
+---
+import { formatDate, isoDate, noteHref, TOPIC_LABEL, SITE, type Note } from '../lib/notes';
+
+interface Props {
+  note: Note;
+}
+const { note } = Astro.props;
+const { date, topic, title, summary, instagram, threads, onThreads, long } = note.data;
+---
+
+<li class="note" data-hat={topic}>
+  <time datetime={isoDate(date)}>{formatDate(date)}</time>
+  <div>
+    <span class="topic-tag">{TOPIC_LABEL[topic]}</span>
+    <h3><a href={noteHref(note)} rel="noopener">{title}</a></h3>
+    <p>{summary}</p>
+    {long && <a class="long" href={long}>Read the long version &rarr;</a>}
+  </div>
+  <span class="src">
+    <a href={instagram ?? SITE.instagram} rel="noopener">IG</a>{
+      (threads || onThreads) && (
+        <>
+          {' · '}
+          <a href={threads ?? SITE.threads} rel="noopener">Threads</a>
+        </>
+      )
+    }
+  </span>
+</li>

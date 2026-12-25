@@ -1,0 +1,42 @@
+---
+// The glasses face. Clicking it (or pressing G) switches the theme;
+// the pupils follow the cursor and blink. Behaviour is in scripts/theme.ts.
+interface Props {
+  /** The homepage hero places shapes around the face; elsewhere it's bare. */
+  withArt?: boolean;
+}
+const { withArt = false } = Astro.props;
+---
+
+<div class="avatar-wrap">
+  {
+    withArt && (
+      <svg class="hero-art" viewBox="0 0 418 385" aria-hidden="true">
+        <defs>
+          <pattern id="halftone" class="halftone" width="13" height="13" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="2.6" />
+          </pattern>
+        </defs>
+        <rect class="blk" data-speed="0.06" x="266" y="244" width="116" height="116" />
+        <rect class="dots" data-speed="-0.1" x="350" y="96" width="66" height="118" fill="url(#halftone)" />
+        <circle class="ring" data-speed="0.2" cx="84" cy="168" r="20" />
+        <polygon class="tri" data-speed="-0.16" points="394,318 418,370 370,370" />
+      </svg>
+    )
+  }
+  <div class="aside-hand">that's me. close enough.</div>
+  <button class="avatar" type="button" data-avatar aria-label="Toggle dark mode" title="Put the glasses on (G)">
+    <svg viewBox="0 0 700 700" aria-hidden="true">
+      <circle class="face" cx="350" cy="350" r="350"></circle>
+      <path class="lens" d="M62 252 H288 L262 446 H74 Z"></path>
+      <path class="lens" d="M412 252 H638 L626 446 H438 Z"></path>
+      <g class="eye"><circle class="pupil" cx="172" cy="352" r="24"></circle></g>
+      <g class="eye"><circle class="pupil" cx="532" cy="352" r="24"></circle></g>
+      <g class="frames">
+        <path d="M62 252 H288 L262 446 H74 Z"></path>
+        <path d="M412 252 H638 L626 446 H438 Z"></path>
+        <path d="M300 290 H400"></path>
+      </g>
+    </svg>
+  </button>
+</div>

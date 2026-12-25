@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Avatar from '../components/Avatar.astro';
+import { SITE } from '../lib/notes';
+---
+
+<Base title={`Not found · ${SITE.name}`} description="This page doesn't exist." current="other">
+  <section class="lost">
+    <div>
+      <h1>Page not <span>found</span></h1>
+      <p>Even with the glasses on, there's nothing here. It may have moved, or the link has a typo.</p>
+      <p><a class="more" href="/">Back to the front page &rarr;</a></p>
+    </div>
+    <Avatar />
+  </section>
+</Base>

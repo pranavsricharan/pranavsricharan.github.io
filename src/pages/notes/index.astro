@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import Avatar from '../../components/Avatar.astro';
+import NoteItem from '../../components/NoteItem.astro';
+import TopicFilter from '../../components/TopicFilter.astro';
+import { getNotes, SITE, TOPICS } from '../../lib/notes';
+
+const notes = await getNotes();
+const firstYear = notes.at(-1)?.data.date.getUTCFullYear();
+
+// Group by year, newest first. Notes are already sorted.
+const byYear = new Map<number, typeof notes>();
+for (const n of notes) {
+  const y = n.data.date.getUTCFullYear();
+  byYear.set(y, [...(byYear.get(y) ?? []), n]);
+}
+const available = TOPICS.filter((t) => notes.some((n) => n.data.topic === t));
+---
+
+<Base
+  current="notes"
+  title={`Notes · ${SITE.name}`}
+  description={`Every note from @${SITE.handle} since ${firstYear}, by topic: general, backend, AI, DevOps, and security.`}
+>
+  <section class="archive-head">
+    <div>
+      <a class="back" href="/">&larr; Back to the front page</a>
+      <h1>Notes <span>from @{SITE.handle}</span></h1>
+      <p>
+        Short posts on tools, habits, and the occasional hard lesson, shared on Instagram and Threads since {firstYear}.
+        Newest first.
+      </p>
+      <TopicFilter available={available} syncUrl />
+      <p class="filter-status" aria-live="polite" data-filter-status>{notes.length} notes</p>
+    </div>
+    <Avatar />
+  </section>
+
+  {
+    [...byYear].map(([year, list]) => (
+      <section class="year" aria-labelledby={`y${year}`}>
+        <h2 id={`y${year}`}>{year}</h2>
+        <ul class="notes">
+          {list.map((note) => (
+            <NoteItem note={note} />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <p class="archive-empty" data-filter-empty hidden>No notes in this topic yet.</p>
+</Base>

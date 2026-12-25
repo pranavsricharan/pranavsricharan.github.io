@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import Avatar from '../components/Avatar.astro';
+import NoteItem from '../components/NoteItem.astro';
+import { getNotes, SITE, HAT_WORD } from '../lib/notes';
+
+const notes = await getNotes();
+const latest = notes.slice(0, 5);
+const firstYear = notes.at(-1)?.data.date.getUTCFullYear();
+---
+
+<Base current="home">
+  <section class="hero">
+    <div>
+      <h1 class="name">Pranav<br />Sricharan <em>Anand</em></h1>
+      <div class="kicker">
+        Full-stack software engineer &middot; <span class="nowrap"
+          >Today's hat:
+          <button class="hat" id="hat" type="button" title="Try on the next hat" data-hat="general" data-hat-tag
+            ><span class="hat-track"><span class="hat-word">{HAT_WORD.general}</span></span></button
+          ></span
+        >
+        <span class="sr-only">Frontend, backend, AI, DevOps, and security.</span>
+      </div>
+      <p class="lede">
+        I build software end to end, from the button you click to the distributed systems behind it. AI swings the
+        hammer faster than ever. <span class="mark">Knowing where to hit</span> is still the job.<sup
+          ><a href="#fn1" id="r1">1</a></sup
+        >
+      </p>
+    </div>
+    <Avatar withArt />
+  </section>
+
+  <section class="block" id="about">
+    <div class="label"><b>§1</b>About</div>
+    <div>
+      <div class="prose">
+        <p>
+          I work across the stack as a software engineer at Amazon, on systems built for scale: event-driven,
+          asynchronous, and spread over more machines than anyone wants to count. Before Amazon, I spent several years
+          at Thoughtworks, where every project was two jobs at once: build the software, and leave the team better at
+          building it.<sup><a href="#fn2" id="r2">2</a></sup>
+        </p>
+        <p>
+          I'm usually the one asking the awkward questions in a design review. Who can read this? Why is that token in
+          the logs? What happens to this data when the user leaves? An answer in the design doc costs far less than a
+          fix in production.
+        </p>
+        <p>
+          AI can now write code faster than any of us can review it. It still can't tell you which code shouldn't
+          exist, where the data ends up, or what breaks at a million requests a second. I spend a good part of my time
+          on that gap: giving AI tools the context, guardrails, and tests they need to produce work worth merging.
+        </p>
+        <p>
+          I like boring technology used well, tests written first, and code the next person (or agent) can read
+          without a guided tour.
+        </p>
+      </div>
+      <ul class="interests">
+        <li data-hat="general">
+          <span
+            ><strong>The whole stack</strong>, and how a change in the UI ripples down to the database and back.</span
+          >
+        </li>
+        <li data-hat="backend">
+          <span
+            ><strong>Systems at scale</strong>: event-driven, asynchronous, and distributed, where "eventually" needs a
+            definition.</span
+          >
+        </li>
+        <li data-hat="security">
+          <span
+            ><strong>Security by default</strong>, so problems get caught in design review instead of an incident
+            report.</span
+          >
+        </li>
+        <li data-hat="devops">
+          <span
+            ><strong>Shipping it</strong>: pipelines, containers, and the boring automation that makes a Friday deploy
+            uneventful.</span
+          >
+        </li>
+        <li data-hat="ai">
+          <span><strong>AI that earns its place</strong>, both inside the product and in how the team builds it.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="shape-band" aria-hidden="true">
+    <span class="label-tag">Fig. 1</span>
+    <i class="c" data-speed="0.1"></i>
+    <i class="h" data-speed="-0.06"></i>
+    <i class="s" data-speed="0.14"></i>
+    <i class="stripes"></i>
+    <i class="r hide-sm" data-speed="-0.12"></i>
+    <i class="t" data-speed="0.08"></i>
+    <i class="q hide-sm" data-speed="-0.04"></i>
+  </div>
+
+  <section class="block" id="notes">
+    <div class="label"><b>§2</b>Notes</div>
+    <div>
+      <div class="feed-head">
+        <h2>From <em>@{SITE.handle}</em><sup><a href="#fn3" id="r3">3</a></sup></h2>
+        <span class="aside-hand">{notes.length} notes, since {firstYear}</span>
+      </div>
+      <ul class="notes">
+        {latest.map((note) => <NoteItem note={note} />)}
+      </ul>
+      <a class="more" href="/notes/">All {notes.length} notes &rarr;</a>
+    </div>
+  </section>
+
+  <section class="block elsewhere" id="elsewhere">
+    <div class="label"><b>§3</b>Elsewhere</div>
+    <svg class="corner-art" viewBox="0 0 150 150" aria-hidden="true">
+      <path class="qc" data-speed="0.05" d="M150 30 A120 120 0 0 0 30 150 L150 150 Z"></path>
+      <circle class="rg" data-speed="-0.14" cx="62" cy="52" r="30"></circle>
+      <circle class="dt" data-speed="0.22" cx="128" cy="14" r="8"></circle>
+    </svg>
+    <ul class="links">
+      <li><a href={SITE.github} rel="noopener">GitHub</a><span>code</span></li>
+      <li><a href={SITE.linkedin} rel="noopener">LinkedIn</a><span>work</span></li>
+      <li><a href={SITE.instagram} rel="noopener">Instagram</a><span>notes</span></li>
+      <li><a href={SITE.threads} rel="noopener">Threads</a><span>same notes</span></li>
+    </ul>
+  </section>
+
+  <ol class="footnotes">
+    <li id="fn1">
+      <b>1.</b> From the old story of the engineer who sent a $10,000 bill: $1 for tapping with the hammer, $9,999 for
+      knowing where to tap. The tools have changed since. The ratio hasn't. <a href="#r1" aria-label="Back to text">&uarr;</a>
+    </li>
+    <li id="fn2">
+      <b>2.</b> Mostly Java, Python, and TypeScript, with Spring Boot, React, Kafka, and OpenSearch doing a lot of the
+      work. <a href="#r2" aria-label="Back to text">&uarr;</a>
+    </li>
+    <li id="fn3">
+      <b>3.</b> It's a name, not a performance review. <a href="#r3" aria-label="Back to text">&uarr;</a>
+    </li>
+  </ol>
+</Base>

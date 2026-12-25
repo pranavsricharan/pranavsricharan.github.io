@@ -1,0 +1,24 @@
+---
+import { TOPICS, TOPIC_LABEL, type Topic } from '../lib/topics';
+
+interface Props {
+  /** Topics that have at least one note. Others are left out. */
+  available?: readonly Topic[];
+  /** Keep the chosen topic in ?topic= so the view can be linked. */
+  syncUrl?: boolean;
+}
+const { available = TOPICS, syncUrl = false } = Astro.props;
+const shown = TOPICS.filter((t) => available.includes(t));
+---
+
+<div class="topics" role="group" aria-label="Filter notes by topic" data-topic-filter data-sync-url={syncUrl ? '' : undefined}>
+  <button class="topic" type="button" aria-pressed="true"><i></i>All</button>
+  {
+    shown.map((t) => (
+      <button class="topic" type="button" data-hat={t} aria-pressed="false">
+        <i />
+        {TOPIC_LABEL[t]}
+      </button>
+    ))
+  }
+</div>
