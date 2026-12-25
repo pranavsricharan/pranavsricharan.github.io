@@ -8,7 +8,7 @@ export const SITE = {
   name: 'Pranav Sricharan Anand',
   handle: 'anotherAverageDev',
   instagram: 'https://instagram.com/anotherAverageDev',
-  threads: 'https://www.threads.net/@anotheraveragedev',
+  threads: 'https://www.threads.com/@anotheraveragedev',
   github: 'https://github.com/pranavsricharan',
   linkedin: 'https://linkedin.com/in/pranavsricharan',
 };
