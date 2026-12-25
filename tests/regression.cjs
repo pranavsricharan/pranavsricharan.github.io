@@ -1,10 +1,10 @@
 // Browser regression checks for the built site.
-// Usage: npm run build && npx astro preview --port 4321, then
+// Usage: npm run build && npm run preview, then
 //        npm run test:site            (local preview)
 //        npm run test:site -- https://pranavsricharan.github.io   (live)
 // Needs Google Chrome at /usr/bin/google-chrome.
 const { chromium } = require('playwright-core');
-const BASE = process.argv[2] || 'http://127.0.0.1:4321';
+const BASE = process.argv[2] || 'http://localhost:4321';
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   let fails = 0;
