@@ -5,6 +5,7 @@
     "topic": "ai",
     "title": "Why do AI commit messages look like that?",
     "summary": "Where the familiar style of AI-written commit messages comes from.",
+    "instagram": "https://www.instagram.com/p/DZ42NrbFCVl/",
     "onThreads": true
   },
   {
@@ -12,146 +13,159 @@
     "date": "2024-01-28",
     "topic": "general",
     "title": "Semantic versioning",
-    "summary": "What major, minor, and patch numbers promise, and why npm, yarn, and cargo rely on them."
+    "summary": "What major, minor, and patch numbers promise, and why npm, yarn, and cargo rely on them.",
+    "instagram": "https://www.instagram.com/p/C2o9hMbR-0O/"
   },
   {
     "id": "2024-01-protect-against-malicious-short-urls",
     "date": "2024-01-23",
     "topic": "security",
     "title": "Protect against malicious short URLs",
-    "summary": "See where a short URL goes before you open it."
+    "summary": "See where a short URL goes before you open it.",
+    "instagram": "https://www.instagram.com/p/C2eDPjqRKFB/"
   },
   {
     "id": "2023-11-learn-flexbox-and-grid-by-playing-a-game",
     "date": "2023-11-30",
     "topic": "general",
     "title": "Learn flexbox and grid by playing a game",
-    "summary": "Two games by Codepip that teach CSS layout."
+    "summary": "Two games by Codepip that teach CSS layout.",
+    "instagram": "https://www.instagram.com/p/C0RLSRksM34/"
   },
   {
     "id": "2023-11-quickly-generate-gitignore-files",
     "date": "2023-11-24",
     "topic": "devops",
     "title": "Quickly generate .gitignore files",
-    "summary": "A ready-made .gitignore for your next project."
+    "summary": "A ready-made .gitignore for your next project.",
+    "instagram": "https://www.instagram.com/p/C0CKoDvxRj3/"
   },
   {
     "id": "2023-11-syntax-highlighting-for-files-in-the-terminal",
     "date": "2023-11-22",
     "topic": "devops",
     "title": "Syntax highlighting for files in the terminal",
-    "summary": "Readable, highlighted file output with bat."
+    "summary": "Readable, highlighted file output with bat.",
+    "instagram": "https://www.instagram.com/p/Cz9IoD8Rxrd/"
   },
   {
     "id": "2023-09-http-403-or-404-which-is-best-for-security",
     "date": "2023-09-08",
     "topic": "security",
     "title": "HTTP 403 or 404: which is best for security?",
-    "summary": "Hiding whether a resource exists, without leaving users confused."
+    "summary": "Hiding whether a resource exists, without leaving users confused.",
+    "instagram": "https://www.instagram.com/p/Cw7r-C_LH-f/"
   },
   {
     "id": "2023-09-jshell-for-java",
     "date": "2023-09-06",
     "topic": "backend",
     "title": "jshell for Java",
-    "summary": "Try out Java code from the command line, no IDE needed."
+    "summary": "Try out Java code from the command line, no IDE needed.",
+    "instagram": "https://www.instagram.com/p/Cw2elxEJYQJ/"
   },
   {
     "id": "2023-09-finding-bugs-quickly-using-git-bisect",
     "date": "2023-09-03",
     "topic": "devops",
     "title": "Finding bugs quickly using git bisect",
-    "summary": "Let git binary-search your history for the commit that broke things."
+    "summary": "Let git binary-search your history for the commit that broke things.",
+    "instagram": "https://www.instagram.com/p/CwuUKHytVub/"
   },
   {
     "id": "2023-09-git-log-oneline",
     "date": "2023-09-01",
     "topic": "devops",
     "title": "git log --oneline",
-    "summary": "A one-line-per-commit view of the history."
+    "summary": "A one-line-per-commit view of the history.",
+    "instagram": "https://www.instagram.com/p/Cwp_rDgh75M/"
   },
   {
     "id": "2023-08-aborting-http-requests-in-javascript",
     "date": "2023-08-31",
     "topic": "general",
     "title": "Aborting HTTP requests in JavaScript",
-    "summary": "Cancelling fetch and Axios requests with AbortController."
+    "summary": "Cancelling fetch and Axios requests with AbortController.",
+    "instagram": "https://www.instagram.com/p/CwnHkdqLL3p/"
   },
   {
     "id": "2023-08-tracing-logs-across-multiple-microservices",
     "date": "2023-08-27",
     "topic": "backend",
     "title": "Tracing logs across multiple microservices",
-    "summary": "Following one request through many services with a correlation ID."
+    "summary": "Following one request through many services with a correlation ID.",
+    "instagram": "https://www.instagram.com/p/CwetSwaL0Vo/"
   },
   {
     "id": "2023-08-creating-small-random-unique-ids",
     "date": "2023-08-25",
     "topic": "backend",
     "title": "Creating small, random unique IDs",
-    "summary": "Short, URL-friendly IDs for resources with nanoid."
+    "summary": "Short, URL-friendly IDs for resources with nanoid.",
+    "instagram": "https://www.instagram.com/p/CwX13JLJTA3/"
   },
   {
     "id": "2023-08-beautiful-image-loading-for-web-devs",
     "date": "2023-08-11",
     "topic": "general",
     "title": "Beautiful image loading for web devs",
-    "summary": "Blurhash placeholders while lazy-loaded images arrive."
+    "summary": "Blurhash placeholders while lazy-loaded images arrive.",
+    "instagram": "https://www.instagram.com/p/CvzvjgPLzmb/"
   },
   {
     "id": "2022-02-avoiding-accidental-deletes-in-the-terminal",
     "date": "2022-02-13",
     "topic": "devops",
     "title": "Avoiding accidental deletes in the terminal",
-    "summary": "A safety net for rm in bash, zsh, or fish."
+    "summary": "A safety net for rm in bash, zsh, or fish.",
+    "instagram": "https://www.instagram.com/p/CZ7IsDAh4Aw/"
   },
   {
     "id": "2021-09-quick-rest-api-server",
     "date": "2021-09-10",
     "topic": "backend",
     "title": "Quick REST API server",
-    "summary": "Prototype a frontend against a mock backend with json-server."
+    "summary": "Prototype a frontend against a mock backend with json-server.",
+    "instagram": "https://www.instagram.com/p/CTpU6J8BeBa/"
   },
   {
     "id": "2021-08-useful-python-shorthands",
     "date": "2021-08-31",
     "topic": "backend",
     "title": "Useful Python shorthands",
-    "summary": "Python's syntactic sugar for everyday conditions and values."
+    "summary": "Python's syntactic sugar for everyday conditions and values.",
+    "instagram": "https://www.instagram.com/p/CTPtQOChnDT/"
   },
   {
     "id": "2021-08-python-decorators",
     "date": "2021-08-25",
     "topic": "backend",
     "title": "Python decorators",
-    "summary": "Do more with Python and cut down on duplication."
+    "summary": "Do more with Python and cut down on duplication.",
+    "instagram": "https://www.instagram.com/p/CTAUdw1B6o5/"
   },
   {
     "id": "2021-08-sharing-your-local-website",
     "date": "2021-08-22",
     "topic": "devops",
     "title": "Sharing your local website",
-    "summary": "Tunnel a local server to the outside world with ngrok for quick feedback."
+    "summary": "Tunnel a local server to the outside world with ngrok for quick feedback.",
+    "instagram": "https://www.instagram.com/p/CS4Q_IJqN1b/"
   },
   {
     "id": "2021-08-rewriting-history-in-git",
     "date": "2021-08-21",
     "topic": "devops",
     "title": "Rewriting history in git",
-    "summary": "Cleaning up commits with interactive rebase."
+    "summary": "Cleaning up commits with interactive rebase.",
+    "instagram": "https://www.instagram.com/p/CS3gOYcHNUX/"
   },
   {
     "id": "2021-08-git-rebase",
     "date": "2021-08-21",
     "topic": "devops",
     "title": "Git rebase",
-    "summary": "What rebase does, and how to use it."
-  },
-  {
-    "id": "2021-08-hello-world",
-    "date": "2021-08-21",
-    "topic": "general",
-    "title": "Hello world",
-    "summary": "Why I started sharing what I learn."
+    "summary": "What rebase does, and how to use it.",
+    "instagram": "https://www.instagram.com/p/CS12748BEZl/"
   }
 ]
