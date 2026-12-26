@@ -67,6 +67,7 @@ const BASE = process.argv[2] || 'http://localhost:4321';
   ok('home: newest first', homeDates.every((d, i) => !i || homeDates[i - 1] >= d) && homeDates[0] === '2026-06-22', homeDates[0]);
   ok('home: no topic filter', (await p.$('[data-topic-filter]')) === null);
   ok('home: "All 21 notes" links to /notes/', (await p.evaluate(() => { const a = document.querySelector('a.more'); return a && a.getAttribute('href') === '/notes/' && /All 21 notes/.test(a.textContent); })));
+  ok('home: notes stay text-only', (await p.$$('.note .cover')).length === 0 && (await p.$$('.note--cover')).length === 0);
   ok('home: AI note links to Threads', await p.evaluate(() => /Threads/.test(document.querySelector('.note[data-hat="ai"] .src').textContent)));
 
   const probe = () => p.evaluate(async () => {
@@ -116,6 +117,18 @@ const BASE = process.argv[2] || 'http://localhost:4321';
   await a.keyboard.press('g');
   const links = await a.evaluate(() => [...document.querySelectorAll('.note h3 a')].map(x => x.href));
   ok('notes: every note links to its own post', links.length === 21 && new Set(links).size === 21 && links.every(h => /^https:\/\/www\.instagram\.com\/p\/[\w-]+\/$/.test(h)));
+  await a.evaluate(() => document.querySelectorAll('.note .cover img').forEach(i => { i.loading = 'eager'; }));
+  await a.waitForFunction(() => [...document.querySelectorAll('.note .cover img')].every(i => i.complete), null, { timeout: 10000 }).catch(() => {});
+  const cv = await a.evaluate(() => [...document.querySelectorAll('.note')].map(n => {
+    const c = n.querySelector('.cover'), i = c && c.querySelector('img'), t = n.querySelector('.note-body');
+    const cr = c && c.getBoundingClientRect(), nr = n.getBoundingClientRect(), tr = t && t.getBoundingClientRect();
+    return { ok: !!(i && i.complete && i.naturalWidth > 0), right: !!(cr && tr && cr.left >= tr.right && cr.right <= nr.right + .5),
+      size: cr ? Math.round(cr.width) : 0, links: !!(t && t.querySelector('.src')), framed: c ? getComputedStyle(c).borderTopWidth === '1px' : false };
+  }));
+  ok('notes: every note has a loaded cover', cv.length === 21 && cv.every(x => x.ok));
+  ok('notes: cover on the right, inside the row', cv.every(x => x.right && x.size === 96), JSON.stringify(cv.find(x => !x.right || x.size !== 96) || ''));
+  ok('notes: covers framed', cv.every(x => x.framed));
+  ok('notes: links sit under the text', cv.every(x => x.links));
   ok('notes: no script errors', a.errs.length === 0, a.errs.join(' | '));
 
   const d = await newPage();

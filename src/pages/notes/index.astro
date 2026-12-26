@@ -42,7 +42,7 @@ const available = TOPICS.filter((t) => notes.some((n) => n.data.topic === t));
         <h2 id={`y${year}`}>{year}</h2>
         <ul class="notes">
           {list.map((note) => (
-            <NoteItem note={note} />
+            <NoteItem note={note} cover />
           ))}
         </ul>
       </section>

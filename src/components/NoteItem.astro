@@ -1,29 +1,73 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import { formatDate, isoDate, noteHref, TOPIC_LABEL, SITE, type Note } from '../lib/notes';
 
 interface Props {
   note: Note;
+  /** Archive layout: meta line above the title, links under it, cover on the right. */
+  cover?: boolean;
 }
-const { note } = Astro.props;
+const { note, cover = false } = Astro.props;
 const { date, topic, title, summary, instagram, threads, onThreads, long } = note.data;
+
+// Covers are optional. Drop a square image at src/assets/covers/<note id>.jpg
+// and the archive picks it up; Astro resizes it at build time.
+const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/covers/*.{jpg,jpeg,png,webp}', { eager: true });
+const coverImg = cover
+  ? Object.entries(covers).find(([path]) => path.replace(/^.*\/|\.\w+$/g, '') === note.id)?.[1].default
+  : undefined;
+const ig = instagram ?? SITE.instagram;
+const th = threads || onThreads ? (threads ?? SITE.threads) : undefined;
 ---
 
-<li class="note" data-hat={topic}>
-  <time datetime={isoDate(date)}>{formatDate(date)}</time>
-  <div>
-    <span class="topic-tag">{TOPIC_LABEL[topic]}</span>
-    <h3><a href={noteHref(note)} rel="noopener">{title}</a></h3>
-    <p>{summary}</p>
-    {long && <a class="long" href={long}>Read the long version &rarr;</a>}
-  </div>
-  <span class="src">
-    <a href={instagram ?? SITE.instagram} rel="noopener">IG</a>{
-      (threads || onThreads) && (
-        <>
-          {' · '}
-          <a href={threads ?? SITE.threads} rel="noopener">Threads</a>
-        </>
-      )
-    }
-  </span>
-</li>
+{
+  cover ? (
+    <li class="note note--cover" data-hat={topic}>
+      <div class="note-body">
+        <div class="note-meta">
+          <span class="topic-tag">{TOPIC_LABEL[topic]}</span>
+          <time datetime={isoDate(date)}>{formatDate(date)}</time>
+        </div>
+        <h3><a href={noteHref(note)} rel="noopener">{title}</a></h3>
+        <p>{summary}</p>
+        {long && <a class="long" href={long}>Read the long version &rarr;</a>}
+        <span class="src">
+          <a href={ig} rel="noopener">Instagram</a>{
+            th && (
+              <>
+                {' · '}
+                <a href={th} rel="noopener">Threads</a>
+              </>
+            )
+          }
+        </span>
+      </div>
+      {coverImg && (
+        <a class="cover" href={noteHref(note)} rel="noopener" tabindex="-1" aria-hidden="true">
+          <Image src={coverImg} alt="" width={96} height={96} densities={[1, 2]} format="webp" quality={80} loading="lazy" />
+        </a>
+      )}
+    </li>
+  ) : (
+    <li class="note" data-hat={topic}>
+      <time datetime={isoDate(date)}>{formatDate(date)}</time>
+      <div>
+        <span class="topic-tag">{TOPIC_LABEL[topic]}</span>
+        <h3><a href={noteHref(note)} rel="noopener">{title}</a></h3>
+        <p>{summary}</p>
+        {long && <a class="long" href={long}>Read the long version &rarr;</a>}
+      </div>
+      <span class="src">
+        <a href={ig} rel="noopener">IG</a>{
+          th && (
+            <>
+              {' · '}
+              <a href={th} rel="noopener">Threads</a>
+            </>
+          )
+        }
+      </span>
+    </li>
+  )
+}
